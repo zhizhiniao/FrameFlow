@@ -99,72 +99,44 @@
         </ControlTemplate.Triggers>
       </ControlTemplate></Setter.Value></Setter>
     </Style>
-    <DataTemplate x:Key="MediaRow">
-      <Grid>
-        <Grid.ColumnDefinitions><ColumnDefinition Width="112"/><ColumnDefinition Width="*"/><ColumnDefinition Width="88"/></Grid.ColumnDefinitions>
-        <Border Width="104" Height="78" CornerRadius="6" Background="#34332F" HorizontalAlignment="Left" ClipToBounds="True">
-          <Grid>
-            <TextBlock Text="&#xE714;" FontFamily="Segoe MDL2 Assets" FontSize="24" Foreground="#938D83" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-            <Image Source="{Binding Thumbnail}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
-          </Grid>
-        </Border>
-        <Grid Grid.Column="1" Margin="12,0,16,0">
-          <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="24"/></Grid.RowDefinitions>
-          <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="Medium" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
-                     MaxHeight="46" LineHeight="22" VerticalAlignment="Top" ToolTip="{Binding Title}"/>
-          <StackPanel Grid.Row="1" Orientation="Horizontal" VerticalAlignment="Bottom">
-            <TextBlock Text="{Binding Kind}" FontSize="12" Foreground="#D97757"/>
-            <TextBlock Text="  ·  " FontSize="12" Foreground="#938D83"/>
-            <TextBlock Text="{Binding Date}" FontSize="12" Foreground="{StaticResource Muted}"/>
-          </StackPanel>
+    <DataTemplate x:Key="MediaCard">
+      <StackPanel>
+        <Grid ClipToBounds="True" Background="#191A18">
+          <Viewbox Stretch="Uniform">
+            <Grid Width="320" Height="180">
+              <TextBlock x:Name="missingPoster" Text="&#xE8B2;" FontFamily="Segoe MDL2 Assets" FontSize="26" Foreground="#908B80" VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="Collapsed"/>
+              <Image Source="{Binding Thumbnail}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+            </Grid>
+          </Viewbox>
+          <Border HorizontalAlignment="Right" VerticalAlignment="Bottom" Background="#D5222321" CornerRadius="3" Margin="8" Padding="5,1">
+            <TextBlock Text="{Binding Format}" Foreground="#FFF7ED" FontSize="10" FontWeight="SemiBold"/>
+          </Border>
         </Grid>
-        <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right">
-          <TextBlock Text="{Binding Size}" FontSize="13" TextAlignment="Right" Foreground="#D3CEC4"/>
-          <TextBlock Text="{Binding Format}" FontSize="11" TextAlignment="Right" Foreground="#938D83" Margin="0,6,0,0"/>
-        </StackPanel>
-      </Grid>
+        <Grid Margin="12,9,12,10">
+          <Grid.RowDefinitions><RowDefinition Height="42"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <TextBlock Text="{Binding Title}" ToolTip="{Binding Title}" FontSize="14" FontWeight="SemiBold" LineHeight="20" LineStackingStrategy="BlockLineHeight" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"/>
+          <DockPanel Grid.Row="1" Margin="0,7,0,0">
+            <TextBlock DockPanel.Dock="Right" Text="{Binding Size}" Foreground="{StaticResource Muted}" FontSize="11"/>
+            <StackPanel Orientation="Horizontal"><TextBlock Text="{Binding Kind}" Foreground="#E39A78" FontSize="11"/>
+              <TextBlock Text="{Binding SavedAt,StringFormat={}{0:yyyy-MM-dd}}" ToolTip="{Binding Date}" Margin="9,0,0,0" Foreground="{StaticResource Muted}" FontSize="11"/>
+            </StackPanel>
+          </DockPanel>
+        </Grid>
+      </StackPanel>
+      <DataTemplate.Triggers><DataTrigger Binding="{Binding Thumbnail}" Value="{x:Null}"><Setter TargetName="missingPoster" Property="Visibility" Value="Visible"/></DataTrigger></DataTemplate.Triggers>
     </DataTemplate>
   </Window.Resources>
   <Grid x:Name="AppSurface" Background="#262624">
     <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="40"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
     <Grid>
-      <Grid.ColumnDefinitions><ColumnDefinition x:Name="ComposeColumn" Width="336"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-      <Border Background="#2D2C29" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0">
-        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="24,28,24,24">
-          <StackPanel>
-            <TextBlock Text="新建下载" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,20"/>
-            <Grid Margin="0,0,0,20">
-              <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
-              <Button x:Name="btnLinkMode" Content="链接下载" Margin="0,0,4,0" Background="#46382F" BorderBrush="#D97757"/>
-              <Button x:Name="btnWechatMode" Grid.Column="1" Content="微信视频号" Margin="4,0,0,0"/>
-            </Grid>
-            <StackPanel x:Name="linkDownloadPanel">
-            <DockPanel Margin="0,0,0,12">
-              <Button x:Name="btnPaste" DockPanel.Dock="Right" Style="{StaticResource QuietButton}" MinHeight="28" Padding="8,4" Margin="0,-4,-8,-4" FontSize="12" Content="粘贴链接"/>
-              <TextBlock Text="视频或分享链接" VerticalAlignment="Center" FontSize="13"/>
-            </DockPanel>
-            <Grid>
-              <TextBox x:Name="txtUrl" Height="104" TextWrapping="Wrap" AcceptsReturn="False" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="视频或分享链接"/>
-              <TextBlock x:Name="urlPlaceholder" Text="粘贴链接或整段分享文案…" IsHitTestVisible="False" Foreground="#938D83" FontSize="13" Margin="13,13,13,0"/>
-            </Grid>
-            <TextBlock x:Name="lblDetect" Text="等待添加链接" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,12,0,16"/>
-            <Button x:Name="btnGo" Height="44" Background="#D97757" Foreground="#251D19" BorderBrush="#D97757" FontWeight="SemiBold" IsEnabled="False" IsDefault="True">
-              <StackPanel Orientation="Horizontal">
-                <TextBlock Text="&#xE896;" FontFamily="Segoe MDL2 Assets" FontSize="16" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                <TextBlock x:Name="goText" Text="开始下载" VerticalAlignment="Center"/>
-              </StackPanel>
-            </Button>
-            <TextBlock Text="哔哩哔哩 / YouTube / X / TikTok / 小红书 / 抖音 / 光厂片场" FontSize="11" Foreground="#B0AAA0" Margin="0,12,0,0" TextWrapping="Wrap"/>
-            <TextBlock Text="也支持微信公众号图文" FontSize="11" Foreground="#B0AAA0" Margin="0,4,0,0"/>
-            <Border Background="#34332F" CornerRadius="8" Padding="14" Margin="0,20,0,0">
-              <StackPanel>
-                <Button x:Name="btnSettings" Content="Cookie 设置" HorizontalAlignment="Left" Margin="0,0,0,8"/>
-                <Button x:Name="btnAccounts" Content="平台登录" HorizontalAlignment="Left" Padding="0,2,12,6" Style="{StaticResource QuietButton}" Foreground="#D97757"/>
-                <TextBlock x:Name="lblAccounts" Text="登录一次，自动保存。" FontSize="11" Foreground="#B0AAA0" TextWrapping="Wrap" LineHeight="18"/>
-                <Button x:Name="btnCancelLogin" Content="取消登录" Visibility="Collapsed" HorizontalAlignment="Left" Margin="0,8,0,0" FontSize="12"/>
-              </StackPanel>
-            </Border>
-            </StackPanel>
+      <Grid.ColumnDefinitions><ColumnDefinition x:Name="ComposeColumn" Width="184"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <Border Background="#242422" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0" Padding="14,20">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel>
+          <StackPanel Orientation="Horizontal" Margin="6,0,0,24"><Image Width="30" Height="30" Source="{Binding Icon, RelativeSource={RelativeSource AncestorType=Window}}"/><TextBlock Text="帧流" VerticalAlignment="Center" FontSize="18" FontWeight="SemiBold" Margin="8,0,0,0"/></StackPanel>
+          <TextBlock Text="工作区" Foreground="{StaticResource Muted}" FontSize="12" Margin="8,0,0,12"/>
+          <Button x:Name="btnLinkMode" Content="下载队列" HorizontalContentAlignment="Left" Margin="0,0,0,6"/>
+          <Button x:Name="btnLibraryView" Content="素材库" HorizontalContentAlignment="Left" Margin="0,0,0,6"/>
+          <Button x:Name="btnWechatMode" Content="微信视频号" HorizontalContentAlignment="Left" Margin="0,0,0,16"/>
             <StackPanel x:Name="wechatPanel" Visibility="Collapsed">
               <TextBlock Text="先点击抓取，再播放微信视频号的视频。" FontSize="13" TextWrapping="Wrap" LineHeight="21" Margin="0,0,0,16"/>
               <Grid>
@@ -181,63 +153,139 @@
               </ProgressBar>
               <Button x:Name="btnWechatDownload" Content="下载所选视频" IsEnabled="False" Margin="0,8,0,0"/>
             </StackPanel>
-            <StackPanel x:Name="queueStatusPanel">
-            <Border Height="1" Background="{StaticResource Line}" Margin="0,20,0,20"/>
+            <Border Background="#34332F" CornerRadius="8" Padding="14" Margin="0,20,0,0">
+              <StackPanel>
+                <Button x:Name="btnSettings" Content="Cookie 设置" HorizontalAlignment="Left" Margin="0,0,0,8"/>
+                <Button x:Name="btnAccounts" Content="平台登录" HorizontalAlignment="Left" Padding="0,2,12,6" Style="{StaticResource QuietButton}" Foreground="#D97757"/>
+                <TextBlock x:Name="lblAccounts" Text="登录一次，自动保存。" FontSize="11" Foreground="#B0AAA0" TextWrapping="Wrap" LineHeight="18"/>
+                <Button x:Name="btnCancelLogin" Content="取消登录" Visibility="Collapsed" HorizontalAlignment="Left" Margin="0,8,0,0" FontSize="12"/>
+              </StackPanel>
+            </Border>
+
+        </StackPanel></ScrollViewer>
+      </Border>
+      <Grid Grid.Column="1" x:Name="queueWorkspace">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="0.60*" MinWidth="218" MaxWidth="350"/></Grid.ColumnDefinitions>
+        <Grid Margin="18,22,18,16">
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <StackPanel x:Name="queueStatusPanel">
             <Grid>
               <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-              <TextBlock Text="任务状态" FontSize="13" FontWeight="SemiBold"/>
+              <TextBlock Text="下载队列" FontSize="24" FontWeight="SemiBold"/>
               <TextBlock x:Name="lblStatus" Grid.Column="1" Text="就绪" FontSize="12" Foreground="#D97757"/>
             </Grid>
-            <TextBlock x:Name="lblProgress" Text="添加链接后，即可开始下载。" FontSize="12" Foreground="{StaticResource Muted}" Margin="0,12,0,0" TextWrapping="Wrap" LineHeight="20"/>
+            <TextBlock x:Name="lblProgress" Text="添加链接后，即可开始下载。" FontSize="12" Foreground="{StaticResource Muted}" Margin="0,4,0,0" TextWrapping="Wrap" LineHeight="20"/>
             <ProgressBar x:Name="progress" Height="3" Margin="0,16,0,0" Foreground="#D97757" Background="#44423D" BorderThickness="0" Minimum="0" Maximum="100" Value="0">
               <ProgressBar.Template><ControlTemplate TargetType="ProgressBar"><Grid Background="{TemplateBinding Background}">
                 <Border x:Name="PART_Track"/>
                 <Border x:Name="PART_Indicator" HorizontalAlignment="Left" Background="{TemplateBinding Foreground}" CornerRadius="2"/>
               </Grid></ControlTemplate></ProgressBar.Template>
             </ProgressBar>
-            <ListBox x:Name="queueList" MaxHeight="180" Margin="0,12,0,0" Background="Transparent" BorderThickness="0" Foreground="#D3CEC4" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="下载队列">
-              <ListBox.ItemTemplate><DataTemplate><StackPanel Margin="0,4,0,8">
-                <TextBlock Text="{Binding label}" FontSize="12" TextTrimming="CharacterEllipsis" MaxWidth="245"/>
-                <TextBlock Text="{Binding state}" FontSize="12" Foreground="#D97757" Margin="0,4,0,0"/>
-                <TextBlock Text="{Binding detail}" FontSize="11" TextWrapping="Wrap" MaxWidth="245"/>
+
+            <ComboBox x:Name="queueFilter" HorizontalAlignment="Left" MinWidth="125" Margin="0,12,0,0" SelectedValuePath="Name" DisplayMemberPath="Label" AutomationProperties.Name="按任务状态筛选"/>
+          </StackPanel>
+          <Grid Grid.Row="1" Margin="0,12">
+            <ListBox x:Name="queueList" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="下载队列">
+              <ListBox.ItemTemplate><DataTemplate><StackPanel Margin="2,4">
+                <TextBlock FontSize="14" TextTrimming="CharacterEllipsis"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Text" Value="{Binding label}"/><Style.Triggers><DataTrigger Binding="{Binding state}" Value="已完成"><Setter Property="Text" Value="{Binding displayTitle}"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
+                <TextBlock Text="{Binding state}" Foreground="{StaticResource Accent}" FontSize="12" Margin="0,4,0,0"/>
               </StackPanel></DataTemplate></ListBox.ItemTemplate>
             </ListBox>
-            <Button x:Name="btnRetry" Content="重试失败任务" HorizontalAlignment="Left" Visibility="Collapsed" Margin="0,12,0,0"/>
+            <TextBlock x:Name="queueEmpty" Text="还没有任务。在下方粘贴链接即可开始。" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="4,16" IsHitTestVisible="False"/>
+          </Grid>
+          <Border Grid.Row="2" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="8" Padding="12" Background="#2D2C29">
+            <StackPanel x:Name="linkDownloadPanel">
+            <DockPanel Margin="0,0,0,12">
+              <Button x:Name="btnPaste" DockPanel.Dock="Right" Style="{StaticResource QuietButton}" MinHeight="28" Padding="8,4" Margin="0,-4,-8,-4" FontSize="12" Content="粘贴链接"/>
+              <TextBlock Text="视频或分享链接" VerticalAlignment="Center" FontSize="13"/>
+            </DockPanel>
+            <Grid>
+              <TextBox x:Name="txtUrl" Height="55" TextWrapping="Wrap" AcceptsReturn="False" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="视频或分享链接"/>
+              <TextBlock x:Name="urlPlaceholder" Text="粘贴链接或整段分享文案…" IsHitTestVisible="False" Foreground="#938D83" FontSize="13" Margin="13,13,13,0"/>
+            </Grid>
+            <TextBlock x:Name="lblDetect" Text="等待添加链接" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,6,0,8"/>
+            <Button x:Name="btnGo" Height="44" Background="#D97757" Foreground="#251D19" BorderBrush="#D97757" FontWeight="SemiBold" IsEnabled="False" IsDefault="True">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="&#xE896;" FontFamily="Segoe MDL2 Assets" FontSize="16" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <TextBlock x:Name="goText" Text="开始下载" VerticalAlignment="Center"/>
+              </StackPanel>
+            </Button>
+
+            </StackPanel>
+          </Border>
+        </Grid>
+        <Border Grid.Column="1" Background="#2D2C29" BorderBrush="{StaticResource Line}" BorderThickness="1,0,0,0" Padding="16,24">
+          <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+              <TextBlock Text="任务详情" FontSize="18" FontWeight="SemiBold"/>
+              <TextBlock x:Name="taskState" Text="请选择队列中的任务" Foreground="{StaticResource Accent}" Margin="0,18,0,8"/>
+              <Image x:Name="taskPreview" Height="130" Stretch="Uniform" HorizontalAlignment="Left" Margin="0,0,0,12" Visibility="Collapsed" AutomationProperties.Name="成品预览"/>
+              <TextBlock x:Name="taskOutputTitle" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,8" Visibility="Collapsed"/>
+              <TextBlock x:Name="taskSource" TextWrapping="Wrap" FontSize="13"/>
+              <TextBlock x:Name="taskDetail" TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,12"/>
+              <ComboBox x:Name="taskOutputs" DisplayMemberPath="Label" Visibility="Collapsed" AutomationProperties.Name="选择任务产物" Margin="0,0,0,8"/>
+              <Button x:Name="btnTaskOutput" Content="在素材库中查看" Background="#D97757" Foreground="#251D19" Visibility="Collapsed"/>
+              <Button x:Name="btnTaskAccount" Visibility="Collapsed" Margin="0,0,0,8"/>
+              <Button x:Name="btnRetryOne" Content="重试此任务" Visibility="Collapsed"/>
+              <Expander Header="任务日志" x:Name="taskLogSection" Foreground="{StaticResource Muted}" Margin="0,12" Visibility="Collapsed">
+                <TextBox x:Name="taskLogText" MaxHeight="180" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+              </Expander>
+              <Expander x:Name="queueTools" Header="队列工具" Foreground="{StaticResource Muted}" Margin="0,16,0,4"><StackPanel>
+                <Button x:Name="btnRetry" Content="重试全部失败任务" Visibility="Collapsed" Margin="0,8,0,0"/>
               <DockPanel Margin="0,20,0,12">
               <Button x:Name="btnLogs" Content="展开日志" Style="{StaticResource QuietButton}" Padding="0,4,8,4" HorizontalAlignment="Left" FontSize="12" Foreground="#B0AAA0"/>
             </DockPanel>
             <TextBox x:Name="txtLog" Visibility="Collapsed" Height="168" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" FontSize="12" Foreground="#B0AAA0" BorderBrush="#44423D" AutomationProperties.Name="下载日志"/>
+
+              </StackPanel></Expander>
             </StackPanel>
-          </StackPanel>
-        </ScrollViewer>
-      </Border>
-      <Grid Grid.Column="1" Margin="28,28,28,24">
+          </ScrollViewer>
+        </Border>
+      </Grid>
+      <Grid x:Name="mediaWorkspace" Grid.Column="1" Visibility="Collapsed" Margin="24,24,24,18">
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
         <DockPanel Margin="0,0,0,24">
           <Button x:Name="btnRefresh" DockPanel.Dock="Right" Style="{StaticResource QuietButton}" ToolTip="刷新视频库" AutomationProperties.Name="刷新视频库" Width="36" Padding="8" Margin="0,-2,-8,0">
             <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
           </Button>
-          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-            <Button x:Name="btnLibraryView" Content="视频库" Style="{StaticResource QuietButton}" FontSize="20" FontWeight="SemiBold" Padding="0,4,12,4"/>
-            <Button x:Name="btnCaptureView" Content="抓取结果" Style="{StaticResource QuietButton}" FontSize="20" FontWeight="SemiBold" Padding="12,4" Margin="4,0,0,0"/>
-            <TextBlock x:Name="lblCount" Text="0 个文件" Foreground="{StaticResource Muted}" FontSize="12" VerticalAlignment="Center" Margin="16,4,0,0"/>
-            <TextBlock x:Name="lblWechatCount" Text="0 条候选" Visibility="Collapsed" Foreground="{StaticResource Muted}" FontSize="12" VerticalAlignment="Center" Margin="16,4,0,0"/>
-          </StackPanel>
-        </DockPanel>
-        <Grid x:Name="libraryToolbar" Grid.Row="1" Margin="0,0,0,20">
-          <Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="360"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-          <Grid>
+          <Grid DockPanel.Dock="Right" Width="228" Margin="12,0,10,0" Visibility="{Binding Visibility,ElementName=libraryToolbar}">
             <TextBox x:Name="txtSearch" Height="38" Padding="36,8,12,8" FontSize="12" AutomationProperties.Name="搜索本地视频"/>
             <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" Foreground="#B0AAA0" FontSize="14" VerticalAlignment="Center" Margin="12,0,0,0" IsHitTestVisible="False"/>
             <TextBlock x:Name="searchPlaceholder" Text="搜索本地视频" Foreground="#B0AAA0" FontSize="12" VerticalAlignment="Center" Margin="36,0,0,0" IsHitTestVisible="False"/>
           </Grid>
-          <ComboBox x:Name="platformFilter" Grid.Column="1" Margin="16,0,0,0" MinWidth="150" Height="38" HorizontalAlignment="Stretch" VerticalContentAlignment="Center" DisplayMemberPath="Label" SelectedValuePath="Name" AutomationProperties.Name="按平台筛选"/>
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <TextBlock x:Name="mediaHeading" Text="素材库" FontSize="24" FontWeight="SemiBold"/>
+            <Button x:Name="btnCaptureView" Content="抓取结果" Style="{StaticResource QuietButton}" Visibility="Collapsed" Margin="12,0,0,0"/>
+            <TextBlock x:Name="lblCount" Text="0 个文件" Foreground="{StaticResource Muted}" FontSize="12" VerticalAlignment="Center" Margin="16,4,0,0"/>
+            <TextBlock x:Name="lblWechatCount" Text="0 条候选" Visibility="Collapsed" Foreground="{StaticResource Muted}" FontSize="12" VerticalAlignment="Center" Margin="16,4,0,0"/>
+          </StackPanel>
+        </DockPanel>
+        <Grid x:Name="libraryToolbar" Grid.Row="1" Margin="0,0,0,12">
+          <ListBox x:Name="platformFilter" SelectedValuePath="Name" SelectionMode="Single" Background="Transparent" BorderThickness="0" Padding="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled" AutomationProperties.Name="按平台筛选">
+            <ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ListBox.ItemsPanel>
+            <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+              <Setter Property="Padding" Value="10,5"/><Setter Property="Margin" Value="0,0,6,5"/><Setter Property="MinWidth" Value="42"/>
+              <Setter Property="Height" Value="34"/><Setter Property="Background" Value="#32312E"/><Setter Property="Cursor" Value="Hand"/>
+              <Setter Property="ToolTip" Value="{Binding Label}"/><Setter Property="AutomationProperties.Name" Value="{Binding Name}"/>
+            </Style></ListBox.ItemContainerStyle>
+            <ListBox.ItemTemplate><DataTemplate><StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
+              <Image x:Name="brandMark" Source="{Binding Icon}" Width="20" Height="20" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+              <TextBlock x:Name="tabName" Text="{Binding Name}" VerticalAlignment="Center" FontSize="12" Margin="6,0,0,0" Visibility="Collapsed"/>
+            </StackPanel><DataTemplate.Triggers>
+              <DataTrigger Binding="{Binding IsSelected,RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True"><Setter TargetName="tabName" Property="Visibility" Value="Visible"/></DataTrigger>
+              <DataTrigger Binding="{Binding Icon}" Value="{x:Null}"><Setter TargetName="brandMark" Property="Visibility" Value="Collapsed"/><Setter TargetName="tabName" Property="Visibility" Value="Visible"/><Setter TargetName="tabName" Property="Margin" Value="0"/></DataTrigger>
+            </DataTemplate.Triggers></DataTemplate></ListBox.ItemTemplate>
+          </ListBox>
         </Grid>
         <TextBlock x:Name="captureHint" Grid.Row="1" Visibility="Collapsed" Text="选择需要下载的视频。" FontSize="13" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,20" LineHeight="21"/>
         <Grid x:Name="libraryContent" Grid.Row="2">
-          <ListBox x:Name="lv" Background="Transparent" BorderThickness="0" Padding="0" SelectionMode="Single" ItemTemplate="{StaticResource MediaRow}"
-                   ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto"
-                   VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Pixel" AutomationProperties.Name="本地视频列表"/>
+          <ListBox x:Name="lv" Background="Transparent" BorderThickness="0" Padding="0" SelectionMode="Single" Tag="3" ItemTemplate="{StaticResource MediaCard}"
+                   ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.CanContentScroll="False" AutomationProperties.Name="本地素材库">
+            <ListBox.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="{Binding Tag,RelativeSource={RelativeSource AncestorType=ListBox}}"/></ItemsPanelTemplate></ListBox.ItemsPanel>
+            <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+              <Setter Property="Margin" Value="0,0,12,14"/><Setter Property="Padding" Value="4"/><Setter Property="Background" Value="#2F2F2B"/><Setter Property="BorderBrush" Value="#45443E"/><Setter Property="AutomationProperties.Name" Value="{Binding Title}"/>
+            </Style></ListBox.ItemContainerStyle>
+          </ListBox>
           <StackPanel x:Name="emptyState" Visibility="Collapsed" VerticalAlignment="Center" Margin="24">
             <TextBlock x:Name="emptyTitle" Text="视频库还是空的" FontSize="18" Foreground="#D3CEC4"/>
             <TextBlock x:Name="emptyHint" Text="从左侧添加链接，下载后的媒体会出现在这里。" TextWrapping="Wrap" Foreground="{StaticResource Muted}" FontSize="13" Margin="0,12,0,0"/>

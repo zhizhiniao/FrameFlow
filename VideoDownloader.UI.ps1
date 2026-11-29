@@ -11,7 +11,7 @@ $iconUri = [Uri]::new((Join-Path $root 'FrameFlow.ico'), [UriKind]::Absolute)
 $form.Icon = [System.Windows.Media.Imaging.BitmapFrame]::Create($iconUri,
   [System.Windows.Media.Imaging.BitmapCreateOptions]::PreservePixelFormat,
   [System.Windows.Media.Imaging.BitmapCacheOption]::OnLoad)
-foreach ($name in @('AppSurface','ComposeColumn','txtUrl','urlPlaceholder','btnPaste','btnGo','goText',
+foreach ($name in @('AppSurface','queueFilter','queueWorkspace','mediaWorkspace','mediaHeading','queueEmpty','taskSource','taskOutputTitle','taskPreview','btnTaskAccount','taskDetail','taskOutputs','taskLogSection','taskLogText','taskState','btnRetryOne','btnTaskOutput','ComposeColumn','txtUrl','urlPlaceholder','btnPaste','btnGo','goText',
     'lblDetect','lblStatus','lblProgress','progress','btnLogs','txtLog','txtSearch','searchPlaceholder',
     'lblCount','btnRefresh','lv','emptyState','emptyTitle','emptyHint','lblSelection','btnPlay','btnOpen',
     'queueStatusPanel','wechatDownloadProgress','btnLibraryView','btnCaptureView','lblWechatCount','libraryToolbar','libraryContent','libraryActions','captureHint','captureContent','captureSelectionHint','wechatEmptyState','lblWechatSelection','lblWechatDownloadState','btnLinkMode','btnWechatMode','linkDownloadPanel','wechatPanel','btnWechatCapture','btnWechatStop','lblWechatState','wechatCandidates','btnWechatDownload','platformFilter','btnSettings','btnRetry','queueList','btnDel','lblTotal','lblPath','btnAccounts','lblAccounts','btnFolder','btnCancelLogin')) {
@@ -19,6 +19,15 @@ foreach ($name in @('AppSurface','ComposeColumn','txtUrl','urlPlaceholder','btnP
 }
 $lblPath.Text = $outDir
 $lblPath.ToolTip = $outDir
+$script:libraryIcons = @{}
+$iconFolder = Join-Path $root 'assets\library-platforms'
+foreach ($brand in (Get-Content -LiteralPath (Join-Path $iconFolder 'sources.json') -Encoding UTF8 -Raw | ConvertFrom-Json)) {
+  $uri = [Uri]::new((Join-Path $iconFolder $brand.file), [UriKind]::Absolute)
+  $image = [Windows.Media.Imaging.BitmapFrame]::Create($uri, [Windows.Media.Imaging.BitmapCreateOptions]::PreservePixelFormat, [Windows.Media.Imaging.BitmapCacheOption]::OnLoad)
+  $image.Freeze()
+  $script:libraryIcons[$brand.name] = $image
+}
+
 . (Join-Path $root 'VideoDownloader.Platforms.ps1')
 $script:history = @(Load-History)
 try { Initialize-PlatformLibrary } catch { [System.Windows.MessageBox]::Show("旧文件归类未完成，文件已保留："+$_.Exception.Message,"归类提示") | Out-Null }
@@ -70,7 +79,7 @@ function Get-MediaThumbnail([string]$path) {
     $bitmap.BeginInit()
     $bitmap.CacheOption = [System.Windows.Media.Imaging.BitmapCacheOption]::OnLoad
     $bitmap.UriSource = [Uri]::new($thumb)
-    $bitmap.DecodePixelWidth = 208
+    # Preserve the native resolution of existing thumbnails.
     $bitmap.EndInit()
     $bitmap.Freeze()
     return $bitmap
@@ -140,6 +149,94 @@ function Refresh-History {
   if ($script:thumbQueue.Count -gt 0) { $script:thumbTimer.Start() }
 }
 
+function Update-TaskLog {
+  if (-not $taskLogSection.IsExpanded) { return }
+  $task = $queueList.SelectedItem
+  $lines = if ($task -and (Test-Path -LiteralPath $task.logFile -PathType Leaf)) {
+    Get-Content -LiteralPath $task.logFile -Encoding UTF8 -Tail 20 -ErrorAction SilentlyContinue
+  }
+  $taskLogText.Text = if ($lines) { $lines -join [Environment]::NewLine } else { '此任务还没有日志。' }
+}
+
+function Update-TaskInspector {
+  $task = $queueList.SelectedItem
+  $taskState.Text = if ($task) { $task.state } else { '请选择队列中的任务' }
+  $taskSource.Text = if ($task) { $task.label } else { '' }
+  $taskDetail.Text = if ($task) { $task.detail } else { '' }
+  $btnRetryOne.Visibility = if ($task.state -eq '失败') { 'Visible' } else { 'Collapsed' }
+  $authAction = if ($task.state -eq '失败') {
+    if ($task.detail -like '*Cookie 设置*') { 'Cookie 设置' } elseif ($task.detail -match '平台登录|登录未完成') { '平台登录' }
+  }
+  $btnTaskAccount.Content = $authAction
+  $btnTaskAccount.Visibility = if ($authAction) { 'Visible' } else { 'Collapsed' }
+  $btnTaskAccount.IsEnabled = -not $script:busy
+  $taskLogSection.Visibility = if ($task) { 'Visible' } else { 'Collapsed' }
+  $hasOutput = $task.state -eq '已完成' -and $task.outputPaths.Count -gt 0
+  $btnTaskOutput.Visibility = if ($hasOutput) { 'Visible' } else { 'Collapsed' }
+  $taskOutputs.Visibility = if ($hasOutput -and $task.outputPaths.Count -gt 1) { 'Visible' } else { 'Collapsed' }
+  $outputId = if ($hasOutput) { $task.id } else { '' }
+  if ($outputId -ne $script:shownOutputId) {
+    $script:shownOutputId = $outputId
+    $taskOutputs.ItemsSource = @(foreach ($path in $task.outputPaths) {
+      [pscustomobject]@{Label=[IO.Path]::GetFileName($path); Path=$path}
+    })
+    if ($hasOutput) { $taskOutputs.SelectedIndex = 0 }
+  }
+  if (-not $hasOutput) { $taskOutputTitle.Visibility = 'Collapsed'; $taskPreview.Visibility = 'Collapsed' }
+  if ($taskLogSection.IsExpanded -and ($task.id -ne $script:shownLogId -or $task.logPos -ne $script:shownLogPos)) {
+    Update-TaskLog
+    $script:shownLogId = $task.id
+    $script:shownLogPos = $task.logPos
+  }
+}
+
+function Update-OutputAction {
+  $path = $taskOutputs.SelectedItem.Path
+  $asset = if ($path) { $script:allMedia | Where-Object FullPath -EQ $path | Select-Object -First 1 }
+  $taskPreview.Source = $asset.Thumbnail
+  $taskPreview.Visibility = if ($asset.Thumbnail) { 'Visible' } else { 'Collapsed' }
+  $taskOutputTitle.Text = if ($path) { [IO.Path]::GetFileName($path) } else { '' }
+  $taskOutputTitle.Visibility = if ($path) { 'Visible' } else { 'Collapsed' }
+  $btnTaskOutput.Content = if ($path -and $mediaExts -contains [IO.Path]::GetExtension($path).ToLowerInvariant()) { '在素材库中查看' } else { '定位保存的文件或目录' }
+}
+
+$queueFilter.ItemsSource = @(
+  [pscustomobject]@{Name='all';Label='全部任务'}
+  [pscustomobject]@{Name='active';Label='进行中与等待'}
+  [pscustomobject]@{Name='failed';Label='失败'}
+  [pscustomobject]@{Name='done';Label='已完成'}
+)
+$queueFilter.SelectedValue = 'all'
+$queueFilter.Add_SelectionChanged({ Update-Queue })
+$queueList.Add_SelectionChanged({ if (-not $script:queueUpdating) { Update-TaskInspector } })
+$taskOutputs.Add_SelectionChanged({ Update-OutputAction })
+$taskLogSection.Add_Expanded({ Update-TaskLog })
+$btnTaskAccount.Add_Click({
+  if ($btnTaskAccount.Content -eq 'Cookie 设置') { Show-CookieSettings } else { Show-Accounts }
+})
+$btnRetryOne.Add_Click({
+  $task = $queueList.SelectedItem
+  if ($task -and $task.state -eq '失败') { Retry-FailedTasks @($task) }
+})
+$btnTaskOutput.Add_Click({
+  $path = $taskOutputs.SelectedItem.Path
+  if (-not $path -or -not (Test-Path -LiteralPath $path)) {
+    $taskDetail.Text = '找不到这份成品。文件可能已移动或删除。'
+    return
+  }
+  $entry = $script:allMedia | Where-Object FullPath -EQ $path | Select-Object -First 1
+  if ($entry) {
+    Set-WechatResultsView $false
+    $txtSearch.Clear()
+    $platformFilter.SelectedValue = $entry.Kind
+    $lv.SelectedItem = $entry
+    $lv.ScrollIntoView($entry)
+    [void]$lv.Focus()
+  } else {
+    Start-Process explorer.exe -ArgumentList ('/select,"'+$path+'"')
+  }
+})
+
 . (Join-Path $root 'VideoDownloader.Queue.ps1')
 . (Join-Path $root 'VideoDownloader.Wechat.ps1')
 
@@ -156,13 +253,14 @@ $script:thumbTimer.Add_Tick({
       if ($item.FullPath -eq $script:thumbVideo) { $item.Thumbnail = Get-MediaThumbnail $item.FullPath; break }
     }
     $lv.Items.Refresh()
+    if ($taskOutputs.SelectedItem.Path -eq $script:thumbVideo) { Update-OutputAction }
   }
   if ($script:thumbQueue.Count -gt 0) {
     $script:thumbVideo = $script:thumbQueue.Dequeue()
     $thumb = Get-ThumbPath $script:thumbVideo
     $psi = [Diagnostics.ProcessStartInfo]::new()
     $psi.FileName = Join-Path $ffbin 'ffmpeg.exe'
-    $psi.Arguments = '-y -nostdin -loglevel quiet -ss 1 -i "' + $script:thumbVideo + '" -frames:v 1 -vf scale=320:180:force_original_aspect_ratio=decrease -q:v 3 "' + $thumb + '"'
+    $psi.Arguments = '-y -nostdin -loglevel quiet -ss 1 -i "' + $script:thumbVideo + '" -frames:v 1 -vf scale=640:360:force_original_aspect_ratio=decrease -q:v 3 "' + $thumb + '"'
     $psi.UseShellExecute = $false; $psi.CreateNoWindow = $true
     try { $script:thumbProc = [Diagnostics.Process]::Start($psi) } catch {}
   } else { $script:thumbTimer.Stop() }
@@ -175,6 +273,10 @@ $platformFilter.Add_SelectionChanged({
   Apply-Search
   if ($platformFilter.SelectedItem) { Write-LibraryJson (Join-Path $dataDir 'library-view.json') @{platform=[string]$platformFilter.SelectedItem.Name} }
 })
+$lv.Add_SizeChanged({
+  # The same cell width applies to partial rows and to filtered results.
+  $lv.Tag = [Math]::Max(1, [int][Math]::Ceiling(($lv.ActualWidth - 32) / 420.0))
+})
 $lv.Add_SelectionChanged({ Update-Selection })
 $btnPaste.Add_Click({
   try { $txtUrl.Text = [System.Windows.Clipboard]::GetText() } catch { Log '[提示] 剪贴板暂时不可用，请直接按 Ctrl+V 粘贴。' }
@@ -186,7 +288,13 @@ $btnLogs.Add_Click({
   else { $txtLog.Visibility = 'Visible'; $btnLogs.Content = '收起日志'; $txtLog.ScrollToEnd() }
 })
 $btnGo.Add_Click({
+  $queueFilter.SelectedValue = 'all'
+  $previousCount = $script:tasks.Count
   Add-DownloadTask $txtUrl.Text
+  if ($script:tasks.Count -gt $previousCount) {
+    $queueList.SelectedItem = $script:tasks[$previousCount]
+    $queueList.ScrollIntoView($queueList.SelectedItem)
+  }
   $txtUrl.Clear()
   [void]$txtUrl.Focus()
 })
@@ -229,7 +337,11 @@ $btnDel.Add_Click({
     Set-TaskStatus '已删除' '所选文件已从本地视频库中移除。'
   } catch { Set-TaskStatus '删除失败' '文件可能正在使用，请关闭播放器后重试。' '#E69B8F'; Log ('[错误] ' + $_.Exception.Message) }
 })
-$form.Add_SizeChanged({ $ComposeColumn.Width = [System.Windows.GridLength]::new($(if ($form.ActualWidth -lt 1040) { 296 } else { 336 })) })
+function Update-SidebarWidth {
+  $width = if ($script:wechatMode) { 280 } elseif ($form.ActualWidth -lt 1040) { 154 } else { 184 }
+  $ComposeColumn.Width = [System.Windows.GridLength]::new($width)
+}
+$form.Add_SizeChanged({ Update-SidebarWidth })
 $form.Add_SourceInitialized({
   $handle = [System.Windows.Interop.WindowInteropHelper]::new($form).Handle
   [FrameflowWindow]::ConfigureTaskbar($handle, (Join-Path $runtimeRoot 'FrameFlow.exe'), (Join-Path $root 'FrameFlow.ico'))
@@ -282,6 +394,7 @@ $form.WindowStartupLocation = 'Manual'
 $form.Left = 0
 $form.Top = 0
 Refresh-History
+Set-Workspace 'queue'
 Log '就绪。粘贴链接后点击「开始下载」，或按 Enter。'
 if ($QueueTest) {
   . (Join-Path $root 'tests\Queue.Check.ps1')

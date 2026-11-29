@@ -1,0 +1,57 @@
+﻿[
+  {
+    "name": "哔哩哔哩",
+    "file": "bilibili.png",
+    "source": "https://i0.hdslb.com/bfs/static/jinkela/long/images/512.png"
+  },
+  {
+    "name": "YouTube",
+    "file": "youtube.png",
+    "source": "https://www.youtube.com/s/desktop/c52980d1/img/favicon.ico"
+  },
+  {
+    "name": "Instagram",
+    "file": "instagram.png",
+    "source": "https://static.cdninstagram.com/rsrc.php/yr/r/rzWiSjZRxk5.webp"
+  },
+  {
+    "name": "Vimeo",
+    "file": "vimeo.png",
+    "source": "https://f.vimeocdn.com/cms/images/apple-icon.png"
+  },
+  {
+    "name": "抖音",
+    "file": "douyin.png",
+    "source": "https://www.douyin.com/favicon.ico"
+  },
+  {
+    "name": "小红书",
+    "file": "xhs.png",
+    "source": "https://fe-video-qc.xhscdn.com/fe-platform/ed8fe781ce9e16c1bfac2cd962f0721edabe2e49.ico"
+  },
+  {
+    "name": "TikTok",
+    "file": "tiktok.png",
+    "source": "https://www.tiktok.com/favicon.ico"
+  },
+  {
+    "name": "X",
+    "file": "x.png",
+    "source": "https://abs.twimg.com/responsive-web/client-web/icon-ios.77d25eba.png"
+  },
+  {
+    "name": "微信视频号",
+    "file": "channels.png",
+    "source": "https://res.wx.qq.com/t/wx_fed/finder/helper/finder-helper-web/res/favicon-v2.ico"
+  },
+  {
+    "name": "微信公众号",
+    "file": "mp.png",
+    "source": "https://res.wx.qq.com/a/wx_fed/assets/res/NTI4MWU5.ico"
+  },
+  {
+    "name": "光厂片场",
+    "file": "vjshi.png",
+    "source": "https://www.vjshi.com/favicon.ico"
+  }
+]

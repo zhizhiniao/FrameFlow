@@ -9,8 +9,29 @@ function Update-Queue {
   $waiting = @($script:tasks | Where-Object { $_.state -in @('排队中','等待登录','登录中') })
   Set-Busy ($active.Count -gt 0 -or $waiting.Count -gt 0 -or $null -ne $script:loginProc)
   $finished=@($script:tasks | Where-Object { $_.state -in @('已完成','失败') })
-  $queueList.ItemsSource = @($active) + @($waiting) + @($finished | Select-Object -Last 20)
-  $queueList.Items.Refresh()
+  # Polling must not replace the user's selection or jump to another task.
+  $filter = $queueFilter.SelectedItem.Name
+  $rows = @(switch ($filter) {
+    'active' { $active; $waiting }
+    'done' { $finished | Where-Object state -eq '已完成' }
+    'failed' { $finished | Where-Object state -eq '失败' }
+    default { $script:tasks.ToArray() }
+  })
+  [array]::Reverse($rows)
+  $signature = ($rows | ForEach-Object { $_.id + $_.state }) -join '|'
+  if ($signature -ne $script:queueSignature) {
+    $selected = $queueList.SelectedItem
+    $script:queueUpdating = $true
+    try {
+      $queueList.ItemsSource = $rows
+      if ($selected -and $rows -contains $selected) { $queueList.SelectedItem = $selected }
+      elseif ($rows.Count) { $queueList.SelectedIndex = 0 }
+      $script:queueSignature = $signature
+    } finally { $script:queueUpdating = $false }
+  }
+  $queueEmpty.Visibility = if ($rows.Count) { 'Collapsed' } else { 'Visible' }
+  $queueEmpty.Text = if ($script:tasks.Count) { '此状态下没有任务。' } else { '还没有任务。在下方粘贴链接即可开始。' }
+  Update-TaskInspector
   $lblStatus.Text = if ($script:busy) { '进行中 {0} · 等待 {1}' -f $active.Count,$waiting.Count } else { '完成 {0} · 失败 {1}' -f @($finished | Where-Object state -eq '已完成').Count,@($finished | Where-Object state -eq '失败').Count }
   $lblProgress.Text = '最多同时下载 {0} 个任务，可继续添加链接。' -f $script:maxDownloads
   if (Get-Command Update-WechatDownloadStatus -ErrorAction SilentlyContinue) { Update-WechatDownloadStatus }
@@ -69,7 +90,7 @@ function Complete-QueueLogin([bool]$success) {
   if ($script:loginTask) {
     $task=$script:loginTask; $script:loginTask=$null
     $task.state=if ($success) { '排队中' } else { '失败' }
-    $task.detail=if ($success) { '登录完成，等待重试' } else { '登录未完成，请重新添加链接' }
+    $task.detail=if ($success) { '登录完成，等待重试' } else { '登录未完成，可在此任务中重试' }
   }
   Update-Queue
 }
@@ -102,19 +123,27 @@ function Complete-TaskFiles($task) {
   if (-not $files.Count) { throw 'Worker returned success without any output' }
   $platformFolder=Join-Path $outDir (Get-PlatformFolder $task.platform)
   [void][IO.Directory]::CreateDirectory($platformFolder)
+  if (-not $task.PSObject.Properties['outputPaths']) {
+    $task | Add-Member NoteProperty outputPaths ([Collections.Generic.List[string]]::new())
+  }
   foreach ($file in $files) {
     $destination=Join-Path $platformFolder $file.Name
     if (Test-Path -LiteralPath $destination) {
       $destination=Join-Path $platformFolder ($file.BaseName+'-'+$task.id+$file.Extension)
     }
     if (-not [IO.Path]::GetFullPath($destination).StartsWith($outputRoot,[StringComparison]::OrdinalIgnoreCase)) { throw 'Destination escaped output directory' }
-    Move-Item -LiteralPath $file.FullName -Destination $destination -ErrorAction Stop
+    $saved = Move-Item -LiteralPath $file.FullName -Destination $destination -PassThru -ErrorAction Stop
+    $task.outputPaths.Add($saved.FullName)
     if (-not $file.PSIsContainer -and $mediaExts -contains $file.Extension.ToLowerInvariant()) {
       $script:history = @($script:history | Where-Object { $null -ne $_ }) + @([pscustomobject]@{
         file=(Get-LibraryRelativePath $destination); url=($task.url -replace '(?i)([?&](?:xsec_token|access_token|token|signature|sessionid|auth)=)[^&]*','$1[redacted]')
         platform=$task.platform; title=$file.BaseName; time=(Get-Date).ToString('yyyy-MM-dd HH:mm:ss'); size=$file.Length
       })
     }
+  }
+  if ($task.outputPaths.Count) {
+    $title = [IO.Path]::GetFileNameWithoutExtension($task.outputPaths[0])
+    $task | Add-Member NoteProperty displayTitle $title -Force
   }
   Save-History $script:history
   [IO.Directory]::Delete($task.staging) # Empty only; partial/failed files are retained.
@@ -132,8 +161,8 @@ function Poll-Download {
     } elseif ($code -eq 10 -and $task.retries -lt 1 -and $platformIds[$task.platform] -in @('youtube','twitter','tiktok','douyin','xhs','bilibili','instagram')) {
       $task.retries++; $task.state='等待登录'; $task.detail='其他下载结束后自动登录'
     } else {
-      $task.state='失败'; $task.detail=if ($task.platform -eq '微信视频号') { '请保持播放，重新抓取并确认封面后再下载' } elseif ($code -eq 12) { 'B 站请求受限，请在平台登录中更新登录态，稍后重试' } elseif ($code -eq 11) { '请在 Cookie 设置中登录 / 更新，然后重试失败任务' } else { '请查看日志后重新添加链接' }
-      $txtLog.Visibility='Visible'; $btnLogs.Content='收起日志'
+      $task.state='失败'; $task.detail=if ($task.platform -eq '微信视频号') { '请保持播放，重新抓取并确认封面后再下载' } elseif ($code -eq 10) { '来源仍需要登录，请检查平台登录后重试' } elseif ($code -eq 12) { 'B 站请求受限，请在平台登录中更新登录态，稍后重试' } elseif ($code -eq 11) { '请在 Cookie 设置中登录 / 更新，然后重试失败任务' } else { '请查看此任务的日志后重试' }
+
     }
   }
   Start-QueuedDownloads
@@ -141,8 +170,8 @@ function Poll-Download {
   if (-not $script:busy) { $script:dlTimer.Stop(); Update-Accounts }
 }
 
-function Retry-FailedTasks {
-  foreach ($task in @($script:tasks | Where-Object state -eq '失败')) {
+function Retry-FailedTasks($candidates = $script:tasks) {
+  foreach ($task in @($candidates | Where-Object state -eq '失败')) {
     if (@($script:tasks | Where-Object { $_.url -eq $task.url -and $_.state -in @('排队中','下载中','等待登录','登录中') }).Count) { continue }
     $task.state='排队中'; $task.detail='等待重试'; $task.retries=0; $task.percent=0
   }

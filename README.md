@@ -6,6 +6,8 @@
 
 Windows 本地视频与图文下载工具。粘贴链接或分享文案，在本地视频库搜索、播放和管理；支持多个下载任务并保留各平台独立登录资料。
 
+源码中的 **0.3.7** 增加多列素材封面墙和平台 Logo 筛选。选中队列任务即可查看日志、单独重试，或定位已保存的素材。
+
 **0.3.6** 改进抖音解析：失败后最多自动重试两次，沿用登录态并记录具体原因；普通解析失败不再笼统要求重新登录。本版同时提供平台标识、网站搜索及 Instagram 独立登录与分类。
 
 [下载最新版](https://github.com/zhizhiniao/FrameFlow/releases/latest) · [自动更新说明](docs/AUTO-UPDATE.md) · [反馈问题](https://github.com/zhizhiniao/FrameFlow/issues)

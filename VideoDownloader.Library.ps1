@@ -73,10 +73,10 @@ function Update-PlatformFilter {
     $path=Join-Path $dataDir 'library-view.json'
     if (Test-Path -LiteralPath $path) { try { $previous=(Get-Content -LiteralPath $path -Raw -Encoding UTF8 | ConvertFrom-Json).platform } catch {} }
   }
-  $choices=@([pscustomobject]@{Name='全部平台';Label=('全部平台 · '+$script:allMedia.Count)})
+  $choices=@([pscustomobject]@{Name='全部平台';Label=('全部平台 · '+$script:allMedia.Count);Icon=$null})
   foreach ($name in $script:platformFolders) {
     $count=@($script:allMedia | Where-Object Kind -EQ $name).Count
-    $choices+= [pscustomobject]@{Name=$name;Label=($name+' · '+$count)}
+    $choices+=[pscustomobject]@{Name=$name;Label=($name+' · '+$count);Icon=$script:libraryIcons[$name]}
   }
   if (-not $previous) { $previous=if ($script:allMedia.Count) { $script:allMedia[0].Kind } else { 'YouTube' } }
   $script:updatingPlatform=$true

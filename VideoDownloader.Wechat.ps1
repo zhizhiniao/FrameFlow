@@ -27,13 +27,26 @@ function Update-WechatCaptureStatus {
   $lblWechatState.ToolTip=if($state.phase -eq 'error'){$state.message}else{$null}
 }
 
+function Set-Workspace([string]$page) {
+  Update-SidebarWidth
+  $queueWorkspace.Visibility = if ($page -eq 'queue') { 'Visible' } else { 'Collapsed' }
+  $mediaWorkspace.Visibility = if ($page -eq 'queue') { 'Collapsed' } else { 'Visible' }
+  $mediaHeading.Text = if ($page -eq 'capture') { '抓取结果' } else { '素材库' }
+  $btnCaptureView.Visibility = if ($script:wechatMode -and $page -eq 'library') { 'Visible' } else { 'Collapsed' }
+  $btnGo.IsDefault = $page -eq 'queue'
+  $buttons = @{queue=$btnLinkMode; library=$btnLibraryView; capture=$btnWechatMode}
+  foreach ($key in $buttons.Keys) {
+    $buttons[$key].Background = if ($key -eq $page) { '#46382F' } else { 'Transparent' }
+    $buttons[$key].Foreground = if ($key -eq $page) { '#E9A181' } else { '#D3CEC4' }
+  }
+}
+
 function Set-WechatResultsView([bool]$capture) {
+  Set-Workspace $(if ($capture) { 'capture' } else { 'library' })
   $script:wechatResultsView=$capture
   foreach ($item in @($libraryToolbar,$libraryContent,$libraryActions,$lblCount)) {$item.Visibility=if($capture){'Collapsed'}else{'Visible'}}
   foreach ($item in @($captureHint,$captureContent,$captureSelectionHint,$lblWechatCount)) {$item.Visibility=if($capture){'Visible'}else{'Collapsed'}}
-  $brush=[Windows.Media.BrushConverter]::new()
-  $btnLibraryView.Foreground=$brush.ConvertFromString($(if($capture){'#b0aaa0'}else{'#d97757'}))
-  $btnCaptureView.Foreground=$brush.ConvertFromString($(if($capture){'#d97757'}else{'#b0aaa0'}))
+
 }
 
 function Update-WechatDownloadStatus {
@@ -95,12 +108,13 @@ function Set-DownloadMode([bool]$wechat) {
   $linkDownloadPanel.Visibility=if($wechat){'Collapsed'}else{'Visible'}
   $wechatPanel.Visibility=if($wechat){'Visible'}else{'Collapsed'}
   $queueStatusPanel.Visibility=if($wechat){'Collapsed'}else{'Visible'}
-  $btnWechatMode.Background=[Windows.Media.BrushConverter]::new().ConvertFromString($(if($wechat){'#46382F'}else{'#34332F'}))
-  $btnLinkMode.Background=[Windows.Media.BrushConverter]::new().ConvertFromString($(if($wechat){'#34332F'}else{'#46382F'}))
-  $btnGo.IsDefault=-not $wechat
-  if ($wechat) { $platformFilter.SelectedValue='微信视频号' }
-  Set-WechatResultsView $wechat
-  if (-not $wechat) { Stop-WechatCapture }
+  if ($wechat) {
+    $platformFilter.SelectedValue='微信视频号'
+    Set-WechatResultsView $true
+  } else {
+    Set-Workspace 'queue'
+    Stop-WechatCapture
+  }
 }
 
 function Start-WechatCapture {
