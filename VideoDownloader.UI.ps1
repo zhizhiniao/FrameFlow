@@ -155,6 +155,9 @@ function Update-TaskLog {
   $lines = if ($task -and (Test-Path -LiteralPath $task.logFile -PathType Leaf)) {
     Get-Content -LiteralPath $task.logFile -Encoding UTF8 -Tail 20 -ErrorAction SilentlyContinue
   }
+  if ($task -and $task.detail -eq $script:youtubeEngineHint) {
+    $lines = @($lines | Where-Object { $_ -notmatch '^\[提示\] (若提示登录失效|YouTube 拒绝了当前会话)' })
+  }
   $taskLogText.Text = if ($lines) { $lines -join [Environment]::NewLine } else { '此任务还没有日志。' }
 }
 
@@ -344,7 +347,7 @@ function Update-SidebarWidth {
 $form.Add_SizeChanged({ Update-SidebarWidth })
 $form.Add_SourceInitialized({
   $handle = [System.Windows.Interop.WindowInteropHelper]::new($form).Handle
-  [FrameflowWindow]::ConfigureTaskbar($handle, (Join-Path $runtimeRoot 'FrameFlow.exe'), (Join-Path $root 'FrameFlow.ico'))
+  [FrameflowWindow]::ConfigureTaskbar($handle, (Join-Path $runtimeRoot 'catch.exe'), (Join-Path $root 'FrameFlow.ico'))
   $scale = [System.Windows.PresentationSource]::FromVisual($form).CompositionTarget.TransformToDevice
   $area = $screen.WorkingArea
   $form.Width = [Math]::Max($form.MinWidth, [Math]::Min($form.Width, $area.Width / $scale.M11 - 48))
@@ -360,7 +363,7 @@ $form.Add_SourceInitialized({
 $form.Add_Closing({
   param($sender, $eventArgs)
   if ($script:busy -and -not $SelfTest) {
-    $choice = [System.Windows.MessageBox]::Show($form, '下载仍在进行，确定结束任务并关闭？', '关闭帧流', 'YesNo', 'Question', 'No')
+    $choice = [System.Windows.MessageBox]::Show($form, '下载仍在进行，确定结束任务并关闭？', '关闭catch', 'YesNo', 'Question', 'No')
     if ($choice -ne 'Yes') { $eventArgs.Cancel = $true; return }
   }
   $script:authTimer.Stop()

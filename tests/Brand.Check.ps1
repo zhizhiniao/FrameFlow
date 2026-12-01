@@ -16,12 +16,12 @@ public static class FrameFlowTaskbarCapture {
 '@
 [void][IO.Directory]::CreateDirectory($EvidenceDirectory)
 $window=Get-Process -Id $WindowProcessId
-if ($window.MainWindowTitle -ne '帧流 · 视频下载') { throw 'Unexpected window' }
+if ($window.MainWindowTitle -ne 'catch · 视频下载') { throw 'Unexpected window' }
 $handle=$window.MainWindowHandle
 $id=[FrameflowWindow]::ReadTaskbarProperty($handle,5)
 $icon=[FrameflowWindow]::ReadTaskbarProperty($handle,3)
 $command=[FrameflowWindow]::ReadTaskbarProperty($handle,2)
-if ($id -cne [FrameflowWindow]::AppId -or $icon -notlike '*FrameFlow.ico,0' -or $command -notlike '*FrameFlow.exe"') { throw 'Taskbar metadata is incorrect' }
+if ($id -cne [FrameflowWindow]::AppId -or $icon -notlike '*FrameFlow.ico,0' -or $command -notlike '*catch.exe"') { throw 'Taskbar metadata is incorrect' }
 if ($Shortcut) { [FrameflowWindow]::ConfigureShortcut($Shortcut) }
 [WindowCapture]::Save($handle,(Join-Path $EvidenceDirectory 'window.png'))
 $taskbar=[FrameFlowTaskbarCapture]::FindWindow('Shell_TrayWnd',$null)

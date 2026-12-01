@@ -22,7 +22,7 @@ function Confirm-UpdateFiles([string]$Stage) {
     $item=Get-Item -LiteralPath $file
     if ($item.Length -ne $entry.bytes -or (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ine $entry.sha256) { throw ('Package hash mismatch: '+$entry.path) }
   }
-  foreach ($required in @('FrameFlow.exe','VideoDownloader.ps1','Update.Apply.ps1','Update.Check.ps1','app-version.json')) {
+  foreach ($required in @('catch.exe','VideoDownloader.ps1','Update.Apply.ps1','Update.Check.ps1','app-version.json')) {
     if (-not $seen.ContainsKey((Get-UpdatePath $Stage $required))) { throw ('Missing required component: '+$required) }
   }
   return $manifest
@@ -50,13 +50,13 @@ function Expand-UpdatePackage([string]$Zip, [string]$Stage) {
 if ($LibraryOnly) { return }
 try {
   [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12
-  $release=Invoke-RestMethod -Uri 'https://api.github.com/repos/zhizhiniao/FrameFlow/releases/latest' -Headers @{'User-Agent'='FrameFlow-Updater';Accept='application/vnd.github+json'} -TimeoutSec 30
+  $release=Invoke-RestMethod -Uri 'https://api.github.com/repos/zhizhiniao/catch/releases/latest' -Headers @{'User-Agent'='FrameFlow-Updater';Accept='application/vnd.github+json'} -TimeoutSec 30
   $version=Get-UpdateVersion $release.tag_name
   if ($release.draft -or $release.prerelease -or $version -le (Get-UpdateVersion $CurrentVersion)) { [pscustomobject]@{status='Current'}; return }
-  $name='FrameFlow-Portable-v'+$version.ToString()+'-Windows-x64.zip'
+  $name='catch-Portable-v'+$version.ToString()+'-Windows-x64.zip'
   $assets=@($release.assets | Where-Object name -eq $name)
   if ($assets.Count -ne 1) { throw 'Release package is not ready yet' }; $asset=$assets[0]
-  $expected='https://github.com/zhizhiniao/FrameFlow/releases/download/v'+$version.ToString()+'/'+$name
+  $expected='https://github.com/zhizhiniao/catch/releases/download/v'+$version.ToString()+'/'+$name
   if ($asset.browser_download_url -cne $expected -or $asset.digest -notmatch '^sha256:([a-fA-F0-9]{64})$') { throw 'Release URL or SHA256 metadata is invalid' }
   $hash=$Matches[1]
   if ($asset.size -le 0 -or $asset.size -gt 2GB) { throw 'Release package size is invalid' }

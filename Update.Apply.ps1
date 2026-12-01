@@ -34,7 +34,7 @@ try {
     elseif (Test-Path -LiteralPath $entry.dest -PathType Leaf) { Remove-Item -LiteralPath $entry.dest -Force }
   }
   @{status='rolled-back';error=$failure.Exception.Message} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path (Split-Path $Stage -Parent) 'install-result.json') -Encoding UTF8
-  if (-not $NoRestart) { Start-Process -FilePath (Join-Path $Target 'FrameFlow.exe') -WorkingDirectory $Target -WindowStyle Normal }
+  if (-not $NoRestart) { Start-Process -FilePath (Join-Path $Target 'catch.exe') -WorkingDirectory $Target -WindowStyle Normal }
   throw $failure
 }
-if (-not $NoRestart) { Start-Process -FilePath (Join-Path $Target 'FrameFlow.exe') -WorkingDirectory $Target -WindowStyle Normal }
+if (-not $NoRestart) { Start-Process -FilePath (Join-Path $Target 'catch.exe') -WorkingDirectory $Target -WindowStyle Normal }

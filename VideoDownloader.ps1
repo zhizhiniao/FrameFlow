@@ -30,7 +30,11 @@ $outDir = $OutputDirectory
 if (-not $outDir -and (Test-Path -LiteralPath $configPath)) {
   try { $outDir = (Get-Content -LiteralPath $configPath -Raw -Encoding UTF8 | ConvertFrom-Json).output } catch {}
 }
-if (-not $outDir) { $outDir = Join-Path ([Environment]::GetFolderPath('MyVideos')) '帧流' }
+if (-not $outDir) {
+  $videos = [Environment]::GetFolderPath('MyVideos')
+  $previous = Join-Path $videos '帧流'
+  $outDir = if (Test-Path -LiteralPath $previous -PathType Container) { $previous } else { Join-Path $videos 'catch' }
+}
 New-Item -ItemType Directory -Force -Path $outDir | Out-Null
 $worker = Join-Path $runtimeRoot 'worker\FrameFlow.Worker.exe'
 $workerPrefix = ''

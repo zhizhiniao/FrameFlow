@@ -17,7 +17,7 @@ $updateButton.Add_Click({
   $parentId=0
   try {
     $parent=(Get-CimInstance Win32_Process -Filter ('ProcessId='+$PID)).ParentProcessId
-    if ((Get-Process -Id $parent).Path -ieq (Join-Path $root 'FrameFlow.exe')) { $parentId=$parent }
+    if ((Get-Process -Id $parent).Path -ieq (Join-Path $root 'catch.exe')) { $parentId=$parent }
   } catch {}
   $args='-NoLogo -NoProfile -ExecutionPolicy Bypass -File '+(Quote-Arg $helper)+' -Stage '+(Quote-Arg $stage)+' -Target '+(Quote-Arg $root)+' -WaitProcessId '+$PID+' -LauncherProcessId '+$parentId
   Start-Process -FilePath (Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe') -ArgumentList $args -WorkingDirectory (Split-Path $helper -Parent) -WindowStyle Hidden
@@ -33,7 +33,7 @@ $script:updateTimer.Add_Tick({
       $script:updateReady=$result; $updateButton.Content='更新并重启'; $updateStatus.Text='新版 v'+$result.version+' 已准备好'
       $script:nextUpdateCheck=[DateTime]::MaxValue
     } elseif ($result.status -eq 'Current') {
-      $updateStatus.Text='v'+$script:appVersion+' · 已是最新'; $script:nextUpdateCheck=[DateTime]::UtcNow.AddHours(4)
+      $updateStatus.Text='v'+$script:appVersion+' · catch主程序已是最新'; $script:nextUpdateCheck=[DateTime]::UtcNow.AddHours(4)
     } else {
       $updateStatus.Text='更新暂不可用，稍后自动重试'; $updateStatus.ToolTip=$result.message
       $script:nextUpdateCheck=[DateTime]::UtcNow.AddMinutes(15)

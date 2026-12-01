@@ -40,7 +40,7 @@ public static class FrameflowWindow {
             // Set relaunch metadata before the AppID triggers a taskbar refresh.
             SetString(store, 2, "\"" + executable + "\"");
             SetString(store, 3, icon + ",0");
-            SetString(store, 4, "帧流 FrameFlow");
+            SetString(store, 4, "catch");
             SetString(store, 5, AppId);
             Marshal.ThrowExceptionForHR(store.Commit());
         } finally { Marshal.ReleaseComObject(store); }

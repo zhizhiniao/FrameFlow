@@ -3,6 +3,17 @@ $script:tasks = [Collections.Generic.List[object]]::new()
 $script:maxDownloads = 3
 $script:loginTask = $null
 
+$script:youtubeEngineHint = 'YouTube 播放器解析失败。请在catch程序目录打开 PowerShell，运行 .\yt-dlp.exe --ignore-config -U 更新下载引擎，再重试此任务。'
+
+function Test-YouTubePlayerFailure($task) {
+  if ($task.platform -ne 'YouTube' -or -not $task.logFile) { return $false }
+  $tail = @(Get-Content -LiteralPath $task.logFile -Encoding UTF8 -Tail 100 -ErrorAction SilentlyContinue)
+  $errors = @($tail -match '^ERROR:')
+  return ($errors.Count -gt 0 -and $errors[-1] -match '^ERROR: \[youtube\].*Requested format is not available' -and
+    ($tail -match '(?:n challenge|signature) solving failed|signature extraction failed') -and
+    ($tail -match 'Only images are available'))
+}
+
 function Update-Queue {
   $btnRetry.Visibility=if (@($script:tasks | Where-Object state -eq '失败').Count) { 'Visible' } else { 'Collapsed' }
   $active = @($script:tasks | Where-Object state -eq '下载中')
@@ -158,6 +169,8 @@ function Poll-Download {
     if ($code -eq 0) {
       try { Complete-TaskFiles $task; $task.state='已完成'; $task.percent=100; $task.detail='已保存'; Refresh-History }
       catch { $task.state='失败'; $task.detail='文件整理失败，产物保留在 '+$task.staging; Log $_.Exception.Message }
+    } elseif (Test-YouTubePlayerFailure $task) {
+      $task.state='失败'; $task.detail=$script:youtubeEngineHint
     } elseif ($code -eq 10 -and $task.retries -lt 1 -and $platformIds[$task.platform] -in @('youtube','twitter','tiktok','douyin','xhs','bilibili','instagram')) {
       $task.retries++; $task.state='等待登录'; $task.detail='其他下载结束后自动登录'
     } else {

@@ -153,7 +153,7 @@ function Show-Accounts {
     [System.Windows.Controls.Grid]::SetColumn($clear,3); $row.Children.Add($clear) | Out-Null
     $clear.Add_Click({
       param($sender,$e)
-      if ([System.Windows.MessageBox]::Show($script:authDialog,'清除此平台在帧流中的登录态？之后需要重新登录。','清除登录态','YesNo','Question','No') -ne 'Yes') { return }
+      if ([System.Windows.MessageBox]::Show($script:authDialog,'清除此平台在catch中的登录态？之后需要重新登录。','清除登录态','YesNo','Question','No') -ne 'Yes') { return }
       $p=Start-Worker @('forget','--data',$dataDir,'--platform',[string]$sender.Tag) (Join-Path $dataDir 'forget.log')
       $p.WaitForExit(); $ok=$p.ExitCode -eq 0; $p.Dispose(); Update-Accounts
       if (-not $ok) { [void][System.Windows.MessageBox]::Show($script:authDialog,'部分浏览器文件正在使用，请关闭登录窗口后重试。','清除未完成') }

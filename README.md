@@ -1,23 +1,25 @@
-<p align="center"><img src="assets/brand.png" width="120" alt="帧流 FrameFlow Logo" /></p>
+<p align="center"><img src="assets/brand.png" width="120" alt="catch Logo" /></p>
 
-# 帧流 FrameFlow
+# catch
 
 **把值得留存的视频，保存到自己的媒体库。——蒋啊讲出品**
 
-Windows 本地视频与图文下载工具。粘贴链接或分享文案，在本地视频库搜索、播放和管理；支持多个下载任务并保留各平台独立登录资料。
+catch（原帧流 FrameFlow）是 Windows 本地视频与图文下载工具。粘贴链接或分享文案，在本地视频库搜索、播放和管理；支持多个下载任务并保留各平台独立登录资料。
 
-[**0.3.7 手动界面更新包**](https://github.com/zhizhiniao/FrameFlow/releases/tag/v0.3.7) 适用于已安装 0.3.6 的用户。更新后 增加多列素材封面墙和平台 Logo 筛选。选中队列任务即可查看日志、单独重试，或定位已保存的素材。
+[**catch 0.3.8 品牌更新包**](https://github.com/zhizhiniao/catch/releases/tag/v0.3.8) 适用于 Windows 便携版 0.3.7。关闭程序，把压缩包中的文件解压到原程序目录，双击 `catch.exe` 打开。仅更新桌面界面和启动器。
+
+[**0.3.7 手动界面更新包**](https://github.com/zhizhiniao/catch/releases/tag/v0.3.7) 适用于已安装 0.3.6 的用户。更新后 增加多列素材封面墙和平台 Logo 筛选。选中队列任务即可查看日志、单独重试，或定位已保存的素材。
 
 **0.3.6** 改进抖音解析：失败后最多自动重试两次，沿用登录态并记录具体原因；普通解析失败不再笼统要求重新登录。本版同时提供平台标识、网站搜索及 Instagram 独立登录与分类。
 
-[下载最新版](https://github.com/zhizhiniao/FrameFlow/releases/latest) · [自动更新说明](docs/AUTO-UPDATE.md) · [反馈问题](https://github.com/zhizhiniao/FrameFlow/issues)
+[下载最新版](https://github.com/zhizhiniao/catch/releases/latest) · [自动更新说明](docs/AUTO-UPDATE.md) · [反馈问题](https://github.com/zhizhiniao/catch/issues)
 
 微信视频号继续支持动态抓取、封面确认及本地保存。[使用方式](docs/WECHAT-SOURCE.md) · [验证记录](docs/STATUS.md) · [平台范围与限制](docs/PLATFORMS.md)。
 
 ## 开始使用
 
 1. 从 Releases 下载最新 `FrameFlow-Portable-v版本号-Windows-x64.zip`，完整解压到有写入权限的目录。
-2. 双击 `FrameFlow.exe`，粘贴视频链接或完整分享文案，点击“开始下载”。
+2. 0.3.6 完整包双击 `FrameFlow.exe`；完成 0.3.8 更新后双击 `catch.exe`，粘贴视频链接或完整分享文案，点击“开始下载”。
 3. 需要账号时使用软件的平台登录入口；从右侧视频库搜索、播放或打开文件目录。
 
 支持 Windows 10/11 x64；便携包含运行时，无需自行安装 Python、Node 或 FFmpeg。未做代码签名，请核对下载来源与 SHA256SUMS。
@@ -46,7 +48,7 @@ Windows 本地视频与图文下载工具。粘贴链接或分享文案，在本
 
 ## 文件与升级
 
-- 默认视频目录：Windows“视频/帧流”，可以在软件内修改。
+- 首次安装默认使用 Windows“视频/catch”；已有“视频/帧流”目录继续使用。可在软件内修改。
 - 登录态与设置：`%LOCALAPPDATA%/FrameFlow`，每位用户自行登录。
 - 更新器只替换清单内程序文件；用户媒体和登录资料不打入发布包。
 - 本地删除文件是永久删除，执行前软件会确认。
@@ -64,7 +66,7 @@ powershell -NoProfile -File tools/Package-Release.ps1 -Version 0.3.1 -RuntimeDir
 
 ## 联系作者
 
-有使用问题、建议或想交流个人创作工具，可以扫码添加微信，备注“帧流”。
+有使用问题、建议或想交流个人创作工具，可以扫码添加微信，备注“catch”。
 
 <img src="docs/images/wechat-contact.png" alt="蒋啊讲的个人微信二维码" width="300" />
 
@@ -72,4 +74,4 @@ powershell -NoProfile -File tools/Package-Release.ps1 -Version 0.3.1 -RuntimeDir
 
 ## 许可
 
-原创帧流代码采用 MIT；第三方组件各自保留原许可，完整清单及对应源码入口见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。不把整个便携包声明为纯 MIT。
+catch 原创代码采用 MIT；第三方组件各自保留原许可，完整清单及对应源码入口见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。不把整个便携包声明为纯 MIT。

@@ -35,7 +35,7 @@ $browser = & $python -c "from playwright.sync_api import sync_playwright`nwith s
 if (-not (Test-Path -LiteralPath $browser)) { throw 'Matching Chromium is missing; run .build-venv\Scripts\python -m playwright install chromium' }
 Get-ChildItem -LiteralPath (Split-Path $browser -Parent) | Copy-Item -Destination (Join-Path $Destination 'browser') -Recurse -Force
 $compiler=Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
-& $compiler /nologo /target:winexe /platform:x64 /reference:System.Windows.Forms.dll ('/win32icon:' + (Join-Path $project 'FrameFlow.ico')) ('/out:' + (Join-Path $Destination 'FrameFlow.exe')) (Join-Path $project 'FrameFlow.Launcher.cs')
+& $compiler /nologo /target:winexe /platform:x64 /reference:System.Windows.Forms.dll ('/win32icon:' + (Join-Path $project 'FrameFlow.ico')) ('/out:' + (Join-Path $Destination 'catch.exe')) (Join-Path $project 'FrameFlow.Launcher.cs')
 if ($LASTEXITCODE -ne 0) { throw 'Launcher build failed' }
 foreach ($file in @('wechat_capture.py','frameflow_worker.py','cookiecloud_client.py','browser_media.py','douyin_note.py','FrameFlow.Launcher.cs','requirements-build.txt')) { Copy-Item -LiteralPath (Join-Path $project $file) -Destination (Join-Path $Destination 'source') -Force }
 Copy-Item -LiteralPath (Join-Path $dependencyRoot 'ffmpeg\ffmpeg-8.0-essentials_build\LICENSE') -Destination (Join-Path $Destination 'licenses\FFmpeg-GPL.txt') -Force

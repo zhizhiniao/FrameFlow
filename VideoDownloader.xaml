@@ -1,6 +1,6 @@
 ﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="帧流 · 视频下载" Width="1180" Height="800" MinWidth="860" MinHeight="620"
+        Title="catch · 视频下载" Width="1180" Height="800" MinWidth="860" MinHeight="620"
         Background="#262624" Foreground="#EEEade" FontFamily="Microsoft YaHei UI" FontSize="14"
         UseLayoutRounding="True" SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Display">
   <Window.Resources>
@@ -132,7 +132,7 @@
       <Grid.ColumnDefinitions><ColumnDefinition x:Name="ComposeColumn" Width="184"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
       <Border Background="#242422" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0" Padding="14,20">
         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel>
-          <StackPanel Orientation="Horizontal" Margin="6,0,0,24"><Image Width="30" Height="30" Source="{Binding Icon, RelativeSource={RelativeSource AncestorType=Window}}"/><TextBlock Text="帧流" VerticalAlignment="Center" FontSize="18" FontWeight="SemiBold" Margin="8,0,0,0"/></StackPanel>
+          <StackPanel Orientation="Horizontal" Margin="6,0,0,24"><Image Width="30" Height="30" Source="{Binding Icon, RelativeSource={RelativeSource AncestorType=Window}}"/><TextBlock Text="catch" VerticalAlignment="Center" FontSize="18" FontWeight="SemiBold" Margin="8,0,0,0"/></StackPanel>
           <TextBlock Text="工作区" Foreground="{StaticResource Muted}" FontSize="12" Margin="8,0,0,12"/>
           <Button x:Name="btnLinkMode" Content="下载队列" HorizontalContentAlignment="Left" Margin="0,0,0,6"/>
           <Button x:Name="btnLibraryView" Content="素材库" HorizontalContentAlignment="Left" Margin="0,0,0,6"/>
